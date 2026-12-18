@@ -40,9 +40,13 @@ For development, use React/Vite and FastAPI locally. Keep the API boundary indep
 
 ## Shared scene contract
 
+Venue projects use a classified `venueType`: outdoor (`cricket-stadium`, `open-air-event-ground`, `garden-lawns`, `amphitheatre`, `racecourse`, `sports-ground`, `festival-grounds`), indoor (`theatre`, `auditorium`, `concert-hall`, `club-nightclub`, `banquet-hall`, `convention-centre`, `exhibition-hall`, `indoor-sports-arena`, `community-hall`, `conference-hall`, `arena`, `national-indoor-arenas`), `hybrid`, or `custom`. Existing catalogue/draft values (`stadium`, `open-air`, `garden`) remain accepted for compatibility. A custom type requires a description. Venue type is descriptive metadata and never selects or generates geometry.
+
+Optional indoor measurements include ceiling height, floor count, stage elevation, seating elevation, balcony availability, and known structural-pillar count. These values are user supplied, unit-aware, and omitted when unknown or irrelevant; category does not imply a measurement. The upload interface preserves both blueprint-plus-reference-photo and multi-angle-photo-only workflows.
+
 Use a versioned JSON document as the source of truth, with validation on both API and client boundaries. At minimum it needs:
 
-- `projectId`, `name`, venue category, `units: "m"`, schema version, and project revision.
+- `projectId`, `name`, venue type (including legacy values), optional custom type description and indoor measurements, units, schema version, and project revision.
 - Venue dimensions and a record of which values are measured, inferred, assumed, or unconfirmed.
 - Source file references that identify input provenance without exposing raw private object keys to the browser.
 - Objects with stable IDs, type, transform, dimensions, editable properties, and source/confirmation state.
@@ -79,7 +83,7 @@ Implement only routes needed by a working vertical slice. The plan's candidate c
 
 | Route | Responsibility |
 | --- | --- |
-| `GET /health` | Liveness/readiness for the API |
+| `GET /api/v1/health` | Liveness/readiness for the API |
 | `POST /projects` | Create a validated local project/scene |
 | `GET/PATCH /projects/{id}` | Read/update versioned scene state |
 | `POST /uploads/presign` | Optional S3 upload authorization |

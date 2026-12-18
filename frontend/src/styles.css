@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --brand-navy: #14213d;
+  --brand-cream: #f4ede0;
+  --brand-coral: #ff6b5b;
+  --brand-white: #fffaF3;
+  --brand-border: #ded5c8;
+  --ink-muted: #596579;
+  --ink-subtle: #7b8492;
+  --status-green: #227a5b;
+  --status-amber: #aa6900;
+  --status-red: #b43e38;
+  --surface-status-green: #eaf5ef;
+  --surface-status-amber: #fff4dc;
+  --surface-status-red: #fcecea;
+  --font-heading: "Manrope", "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  --font-body: "Inter", "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  --space-page: clamp(1.15rem, 4vw, 3.75rem);
+  --space-section: clamp(3.5rem, 7vw, 6.5rem);
+  --shape-card: 1.25rem;
+  --shape-panel: 1.75rem;
+  --shape-pill: 999px;
+  --elevation-card: 0 12px 32px rgb(20 33 61 / 7%);
+  --elevation-float: 0 22px 60px rgb(20 33 61 / 18%);
+  --motion-standard: 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-enter: 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-duration: 180ms;
+  --motion-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+  font-family: var(--font-body);
+  color: var(--brand-navy);
+  background: var(--brand-cream);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@theme inline {
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-cream: var(--brand-cream);
+  --color-brand-coral: var(--brand-coral);
+  --color-brand-white: var(--brand-white);
+  --color-brand-border: var(--brand-border);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-status-green: var(--status-green);
+  --color-status-amber: var(--status-amber);
+  --color-status-red: var(--status-red);
+  --color-status-green-soft: var(--surface-status-green);
+  --color-status-amber-soft: var(--surface-status-amber);
+  --color-status-red-soft: var(--surface-status-red);
+  --font-display: var(--font-heading);
+  --font-sans: var(--font-body);
+  --radius-card: var(--shape-card);
+  --radius-panel: var(--shape-panel);
+  --shadow-card: var(--elevation-card);
+  --shadow-float: var(--elevation-float);
+  --default-transition-duration: var(--motion-duration);
+  --default-transition-timing-function: var(--motion-easing);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--brand-cream);
+  color: var(--brand-navy);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  color: var(--brand-navy);
+  background: rgb(255 107 91 / 28%);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-coral);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
