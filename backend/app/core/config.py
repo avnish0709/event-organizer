@@ -14,6 +14,12 @@ class Settings(BaseSettings):
         ),
         description="Comma-separated exact browser origins allowed to call this API.",
     )
+    aws_profile: str | None = "event-organizer"
+    aws_region: str = "ap-south-1"
+    s3_bucket_name: str | None = "event-organizer-dev"
+    max_upload_file_bytes: int = Field(default=20 * 1024 * 1024, ge=1, le=20 * 1024 * 1024)
+    max_blueprint_files: int = Field(default=4, ge=1, le=4)
+    max_reference_photos: int = Field(default=10, ge=2, le=10)
 
     @field_validator("cors_origins")
     @classmethod
