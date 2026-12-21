@@ -3,12 +3,12 @@ from pydantic import ValidationError
 
 from app.api.routes.health import get_health
 from app.core.config import Settings
-from app.main import app
+from app.main import api_app
 from app.schemas.venue import VenueProjectDraft, VenueType
 
 
 def test_health_route_is_registered_at_versioned_path() -> None:
-    assert app.openapi()["paths"]["/api/v1/health"]["get"]["responses"]["200"]
+    assert api_app.openapi()["paths"]["/api/v1/health"]["get"]["responses"]["200"]
 
 
 def test_health_response_is_the_typed_ok_contract() -> None:

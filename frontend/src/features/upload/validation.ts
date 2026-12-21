@@ -4,28 +4,15 @@ import { hasIndoorVenueDetails } from '../venues/venueTypeOptions'
 export const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024
 export const MAX_BLUEPRINT_FILES = 4
 export const MAX_REFERENCE_PHOTOS = 10
-
-const blueprintTypes = new Map([
-  ['application/pdf', '.pdf'],
-  ['image/png', '.png'],
-  ['image/jpeg', '.jpg, .jpeg'],
-])
-const photoTypes = new Map([
-  ['image/png', '.png'],
-  ['image/jpeg', '.jpg, .jpeg'],
-])
+export const BLUEPRINT_ACCEPT = '.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg'
+export const PHOTO_ACCEPT = '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp'
 
 export type FileValidationResult = { valid: true } | { valid: false; reason: string }
 
 export function validateUploadFile(file: File, purpose: 'blueprint' | 'photo'): FileValidationResult {
-  const accepted = purpose === 'blueprint' ? blueprintTypes : photoTypes
-  const extension = file.name.toLowerCase().match(/\.[^.]+$/)?.[0] ?? ''
-  const allowedExtensions = accepted.get(file.type)?.split(',').map((item) => item.trim()) ?? []
-  if (!allowedExtensions.includes(extension)) {
-    return { valid: false, reason: purpose === 'blueprint'
-      ? 'Blueprints must be PDF, PNG, or JPEG files.'
-      : 'Reference photos must be PNG or JPEG files.' }
-  }
+  // Browser filename and MIME hints are often wrong for renamed files. The API
+  // decodes bytes and is authoritative about formats; the browser enforces size.
+  void purpose
   if (file.size <= 0) return { valid: false, reason: `${file.name} is empty.` }
   if (file.size > MAX_FILE_SIZE_BYTES) return { valid: false, reason: `${file.name} exceeds the 20 MB per-file limit.` }
   return { valid: true }

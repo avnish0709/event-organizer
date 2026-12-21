@@ -13,7 +13,7 @@ from app.api.routes.projects import (
     upload_photograph,
     validate_filename,
 )
-from app.main import app
+from app.main import api_app
 from app.schemas.project import ProjectCreateRequest
 from app.services.s3_storage import S3ProjectStorage
 from test_s3_storage import FakeS3
@@ -67,8 +67,8 @@ def test_project_endpoints_create_upload_complete_and_retrieve_confirmed_metadat
     assert retrieved.status == "uploaded"
     assert len(retrieved.assets) == 2
     assert all("storageKey" not in asset.model_dump(by_alias=True) for asset in retrieved.assets)
-    assert "/api/v1/projects" in app.openapi()["paths"]
-    assert f"/api/v1/projects/{{project_id}}/photographs" in app.openapi()["paths"]
+    assert "/api/v1/projects" in api_app.openapi()["paths"]
+    assert f"/api/v1/projects/{{project_id}}/photographs" in api_app.openapi()["paths"]
 
 
 def test_api_rejects_content_type_spoofing_path_traversal_and_non_local_peer():
@@ -147,3 +147,19 @@ def test_photograph_route_accepts_webp_bytes_with_a_jpeg_name_and_mime():
     assert result.asset.content_type == "image/webp"
     object_key = next(key for key in storage.client.objects if key.endswith(".webp"))
     assert object_key.startswith(f"projects/{project.project_id}/reference-photos/")
+
+
+def test_photograph_route_accepts_supported_image_bytes_with_empty_browser_mime():
+    storage = S3ProjectStorage(client=FakeS3(), bucket_name="test-private-bucket")
+    project = create_project(
+        ProjectCreateRequest.model_validate({
+            "name": "Auditorium", "type": "auditorium",
+            "dimensions": {"length": 42, "width": 28, "unit": "m"},
+            "expectedVisitors": 700, "workflow": "photos-only",
+        }), Response(), None, "api-empty-mime-create", storage,
+    )
+    photo = make_photo("auditorium.jpeg", 3)
+    photo.headers = Headers({"content-type": ""})
+    result = upload_photograph(project.project_id, make_request(), Response(), photo, None, "api-empty-mime-0001", storage)
+    assert result.asset.filename == "auditorium.jpg"
+    assert result.asset.content_type == "image/jpeg"

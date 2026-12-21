@@ -76,7 +76,7 @@ export type VenueUploadFileReference = {
   lastModified: number
 }
 
-/** Metadata shape for the later API boundary; this phase does not upload files. */
+/** User-entered project metadata sent to FastAPI; local Files are uploaded separately. */
 export type VenueUploadRequest = {
   name: string
   /** Includes legacy catalogue category values to keep older drafts readable. */
@@ -88,13 +88,19 @@ export type VenueUploadRequest = {
   workflow: VenueUploadWorkflow
   blueprints: VenueUploadFileReference[]
   referencePhotos: VenueUploadFileReference[]
+  locationSource?: {
+    provider: 'openstreetmap'|'user_drawn'; providerId: string; latitude: number; longitude: number; sourceUrl: string
+    boundaryCoordinatesM: [number, number][]; boundaryPolygonsM: [number,number][][]; areaM2: number; perimeterM: number; reliability: 'approximate_open_map_geometry'|'user_drawn_unverified'
+  }
+  locationIdentity?: { provider:'openstreetmap';providerId:string;name:string;address:string;latitude:number;longitude:number }
 }
 
-/** In-memory browser draft retaining the user's local File objects for later integration. */
+/** Browser request state with local File objects retained for progress and retry. */
 export type VenueUploadDraft = VenueUploadRequest & {
   localFiles: {
     blueprints: File[]
     referencePhotos: File[]
   }
-  uploadState: 'local-only'
+  uploadState: 'uploading' | 'failed' | 'uploaded'
+  projectId?: string
 }

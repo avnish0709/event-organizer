@@ -1,6 +1,7 @@
 """Private project API request and response models."""
 
 from datetime import datetime
+import math
 from typing import Literal
 
 from pydantic import Field, ValidationInfo, field_validator, model_validator
@@ -12,6 +13,35 @@ from app.schemas.venue import (
     VenueType,
     VenueWorkflow,
 )
+class ProjectLocationSource(VenueSchema):
+    provider: Literal["openstreetmap", "user_drawn"]
+    provider_id: str = Field(min_length=3, max_length=100)
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    source_url: str = Field(min_length=8, max_length=500)
+    boundary_coordinates_m: list[tuple[float, float]] = Field(min_length=4, max_length=10000)
+    boundary_polygons_m: list[list[tuple[float,float]]] = Field(default_factory=list,max_length=50)
+    area_m2: float = Field(gt=0, allow_inf_nan=False)
+    perimeter_m: float = Field(gt=0, allow_inf_nan=False)
+    reliability: Literal["approximate_open_map_geometry", "user_drawn_unverified"]
+
+    @model_validator(mode="after")
+    def validate_location_rings(self):
+        rings = [self.boundary_coordinates_m, *self.boundary_polygons_m]
+        for ring in rings:
+            if len(ring) < 4 or ring[0] != ring[-1] or len(set(ring[:-1])) < 3:
+                raise ValueError("Location boundaries must be closed rings with at least three distinct vertices.")
+            if any(not math.isfinite(value) for point in ring for value in point):
+                raise ValueError("Location boundary coordinates must be finite numbers.")
+        return self
+
+class ProjectLocationIdentity(VenueSchema):
+    provider: Literal["openstreetmap"]
+    provider_id: str = Field(min_length=3,max_length=100)
+    name: str = Field(min_length=1,max_length=200)
+    address: str = Field(default="",max_length=500)
+    latitude: float = Field(ge=-90,le=90)
+    longitude: float = Field(ge=-180,le=180)
 
 
 class ProjectCreateRequest(VenueSchema):
@@ -22,6 +52,8 @@ class ProjectCreateRequest(VenueSchema):
     indoor_measurements: IndoorVenueMeasurements | None = None
     expected_visitors: int = Field(ge=1, le=1_000_000)
     workflow: VenueWorkflow
+    location_source: ProjectLocationSource | None = None
+    location_identity: ProjectLocationIdentity | None = None
 
     @field_validator("name", "custom_venue_type")
     @classmethod

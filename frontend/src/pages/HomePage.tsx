@@ -1,11 +1,11 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Aperture, Sparkles } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Aperture, MapPin, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { VenueCatalogue } from '../features/venues/components/VenueCatalogue'
 
 export function HomePage() {
   return (
-    <div className="overflow-hidden">
-      <section className="mx-auto grid max-w-[90rem] gap-10 px-[var(--space-page)] pb-12 pt-10 sm:pt-16 lg:min-h-[690px] lg:grid-cols-[0.78fr_1.22fr] lg:items-center lg:gap-12 lg:pb-20 lg:pt-12">
+    <div className="min-w-0">
+      <section className="mx-auto grid min-w-0 max-w-[90rem] gap-10 px-[var(--space-page)] pb-12 pt-10 sm:pt-16 lg:min-h-[690px] lg:grid-cols-[minmax(0,.78fr)_minmax(0,1.22fr)] lg:items-center lg:gap-12 lg:pb-20 lg:pt-12">
         <div className="relative z-10 py-5 lg:py-12">
           <p className="inline-flex items-center gap-2.5 rounded-full border border-brand-border bg-brand-white/70 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.17em] text-ink-muted shadow-sm sm:text-[11px]"><Sparkles aria-hidden="true" className="text-brand-coral" size={14} /> Design your event, with clarity</p>
           <h1 className="mt-6 max-w-2xl font-display text-[clamp(3.1rem,6.6vw,6.6rem)] font-extrabold leading-[0.94] tracking-[-0.065em] text-brand-navy">
@@ -17,11 +17,12 @@ export function HomePage() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link className="inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-brand-navy px-6 py-3.5 text-sm font-bold text-brand-cream shadow-card transition-transform hover:-translate-y-0.5 hover:bg-brand-navy/95" to="/#venues">Explore venues <ArrowDown aria-hidden="true" size={16} /></Link>
             <Link className="inline-flex min-h-13 items-center justify-center gap-2 rounded-full border border-brand-border bg-brand-white px-6 py-3.5 text-sm font-bold text-brand-navy transition-colors hover:border-brand-coral hover:bg-brand-white" to="/upload">Upload venue <ArrowRight aria-hidden="true" size={16} /></Link>
+            <Link className="inline-flex min-h-13 items-center justify-center gap-2 rounded-full border border-brand-border bg-brand-white/70 px-5 py-3.5 text-sm font-bold text-brand-navy transition-colors hover:border-brand-coral" to="/locations"><MapPin aria-hidden="true" size={15}/> Find by location</Link>
           </div>
           <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-ink-subtle"><span>Six Indian venue references</span><span className="hidden text-brand-border sm:inline" aria-hidden="true">/</span><span>Measured inputs stay yours</span></div>
         </div>
 
-        <figure className="relative mx-auto w-full max-w-[900px] lg:-mr-[min(4vw,4rem)]">
+        <figure className="relative mx-auto w-full min-w-0 max-w-[900px]">
           <div aria-hidden="true" className="absolute -inset-x-5 -inset-y-4 -rotate-2 rounded-[2.5rem] bg-brand-coral/10 sm:-inset-x-8 sm:-inset-y-6" />
           <div className="relative overflow-hidden rounded-panel border border-brand-white shadow-float">
             <img alt="Original architectural visualization of a landscaped outdoor event venue at dusk, with a stage, seating, pavilions and warm lights" className="aspect-[1.25] w-full object-cover sm:aspect-[1.4] lg:aspect-[1.08]" fetchPriority="high" src="/images/event-organizer-hero.webp" />

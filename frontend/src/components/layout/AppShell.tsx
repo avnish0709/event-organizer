@@ -26,7 +26,7 @@ function NavigationLinks({
         : activePath === to
       return <Link
         aria-current={active ? (section ? 'location' : 'page') : undefined}
-        className={`rounded-full px-3.5 py-2.5 text-[13px] font-semibold transition-colors lg:px-4 ${active ? 'bg-brand-navy text-brand-cream' : 'text-ink-muted hover:bg-brand-white hover:text-brand-navy'}`}
+        className={`min-h-11 rounded-full px-3.5 py-2.5 text-[13px] font-semibold transition-colors lg:px-4 ${active ? 'bg-brand-navy text-brand-cream' : 'text-ink-muted hover:bg-brand-white hover:text-brand-navy'}`}
         key={to}
         onClick={onNavigate}
         to={to}
@@ -89,9 +89,9 @@ export function AppShell() {
   const closeMobileMenu = () => setMobileMenuOpen(false)
 
   return (
-    <div className="min-h-screen bg-brand-cream text-brand-navy">
+    <div className="min-h-screen w-full min-w-0 bg-brand-cream text-brand-navy">
       <header className="sticky top-0 z-40 border-b border-brand-border/80 bg-brand-cream/95 backdrop-blur-xl">
-        <div className="mx-auto grid min-h-14 max-w-[90rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-[var(--space-page)] py-2.5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-x-6">
+        <div className="mx-auto grid min-h-14 w-full max-w-[90rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-[var(--space-page)] py-2.5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-x-6">
           <Link aria-label="Event Organizer home" className="flex min-w-0 items-center gap-2.5 justify-self-start sm:gap-3" onClick={handleBrandClick} to="/">
             <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-navy text-brand-cream shadow-sm sm:size-10">
               <PanelsTopLeft size={19} strokeWidth={1.8} />
@@ -106,7 +106,7 @@ export function AppShell() {
           <div className="flex items-center justify-self-end gap-2 sm:gap-3">
             <BackendStatus compact />
             <Link className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-coral px-4 py-2.5 text-xs font-bold text-brand-navy transition-transform hover:-translate-y-0.5 lg:inline-flex" to="/upload">New project <ArrowUpRight aria-hidden="true" size={14} /></Link>
-            <button aria-controls={mobileMenuOpen ? 'mobile-primary-navigation' : undefined} aria-expanded={mobileMenuOpen} aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} className="grid size-10 place-items-center rounded-full border border-brand-border bg-brand-white text-brand-navy transition-colors hover:border-brand-coral lg:hidden" onClick={() => setMobileMenuOpen((open) => !open)} type="button">
+            <button aria-controls={mobileMenuOpen ? 'mobile-primary-navigation' : undefined} aria-expanded={mobileMenuOpen} aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} className="grid size-11 place-items-center rounded-full border border-brand-border bg-brand-white text-brand-navy transition-colors hover:border-brand-coral lg:hidden" onClick={() => setMobileMenuOpen((open) => !open)} type="button">
               {mobileMenuOpen ? <X aria-hidden="true" size={19} /> : <Menu aria-hidden="true" size={19} />}
             </button>
           </div>
@@ -117,7 +117,7 @@ export function AppShell() {
           </nav>}
         </div>
       </header>
-      <main>
+      <main className="min-w-0">
         <Outlet />
       </main>
       <footer className="border-t border-brand-border px-[var(--space-page)] py-7 text-center text-xs leading-5 text-ink-subtle">

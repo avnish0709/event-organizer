@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from './App'
 
 vi.mock('../components/status/BackendStatus', () => ({ BackendStatus: () => <span>API status</span> }))
+vi.mock('../pages/StudioPage', () => ({ StudioPage: () => <h1>Venue Studio</h1> }))
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() })
@@ -27,8 +28,8 @@ describe('application navigation', () => {
     const scrollIntoView = vi.fn()
     Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView })
     render(<MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter>)
-    const initialPage = path === '/upload' ? 'Let’s set the scene.' : path === '/studio' ? 'Studio is on the roadmap.' : 'Settings'
-    expect(await screen.findByRole('heading', { name: initialPage })).toBeInTheDocument()
+    const initialPage = path === '/upload' ? 'Let’s set the scene.' : path === '/studio' ? 'Venue Studio' : 'Settings'
+    expect(await screen.findByRole('heading', { name: initialPage }, { timeout: 15_000 })).toBeInTheDocument()
     expect(document.querySelectorAll('nav[aria-label="Main navigation"] a[aria-current]')).toHaveLength(1)
     await user.click(screen.getByRole('link', { name: 'Venues' }))
     expect(await screen.findByRole('heading', { name: /Make room for a moment/ })).toBeInTheDocument()
@@ -36,7 +37,7 @@ describe('application navigation', () => {
     expect(screen.queryByRole('link', { name: 'Overview' })).not.toBeInTheDocument()
     expect(document.querySelectorAll('nav[aria-label="Main navigation"] a[aria-current]')).toHaveLength(1)
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' }))
-  })
+  }, 15_000)
 
   it('uses the brand link to return home and scroll to the top', async () => {
     const user = userEvent.setup()

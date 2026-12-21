@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     max_upload_file_bytes: int = Field(default=20 * 1024 * 1024, ge=1, le=20 * 1024 * 1024)
     max_blueprint_files: int = Field(default=4, ge=1, le=4)
     max_reference_photos: int = Field(default=10, ge=2, le=10)
+    model_cache_dir: str = ".model-cache"
+    google_places_api_key: str | None = None
 
     @field_validator("cors_origins")
     @classmethod

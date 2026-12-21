@@ -6,11 +6,13 @@ function file(name: string, type: string, size = 100) {
 }
 
 describe('venue upload file validation', () => {
-  it('accepts PDF, PNG, and JPEG plans but rejects a mismatched extension', () => {
+  it('leaves format verification to the decoding backend and accepts mislabeled client metadata', () => {
     expect(validateUploadFile(file('plan.pdf', 'application/pdf'), 'blueprint').valid).toBe(true)
     expect(validateUploadFile(file('plan.png', 'image/png'), 'blueprint').valid).toBe(true)
     expect(validateUploadFile(file('plan.jpg', 'image/jpeg'), 'blueprint').valid).toBe(true)
-    expect(validateUploadFile(file('plan.pdf', 'image/png'), 'blueprint').valid).toBe(false)
+    expect(validateUploadFile(file('photo.webp', 'image/webp'), 'photo').valid).toBe(true)
+    expect(validateUploadFile(file('photo.jpeg', 'image/webp'), 'photo').valid).toBe(true)
+    expect(validateUploadFile(file('renamed.bin', 'application/octet-stream'), 'photo').valid).toBe(true)
   })
 
   it('accepts multiple photos and enforces a per-file size limit', () => {

@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from io import BytesIO
+from datetime import UTC, datetime, timedelta
 
 import pytest
+from pydantic import ValidationError
 from botocore.exceptions import ClientError
 
 from app.schemas.project import ProjectCreateRequest
-from app.services.s3_storage import ProjectConflict, ProjectInvalid, S3ProjectStorage
+from app.services.s3_storage import ProjectConflict, ProjectInvalid, S3ProjectStorage, StorageUnavailable, storage_error_detail
 
 
 class FakeS3:
@@ -28,6 +30,13 @@ class FakeS3:
 
     def delete_object(self, *, Bucket, Key):
         self.objects.pop(Key, None)
+
+    def list_objects_v2(self, *, Bucket, Prefix, MaxKeys=1000):
+        keys = sorted(key for key in self.objects if key.startswith(Prefix))[-MaxKeys:]
+        return {"Contents": [
+            {"Key": key, "LastModified": datetime(2026, 1, 1, tzinfo=UTC) + timedelta(seconds=index)}
+            for index, key in enumerate(keys)
+        ]}
 
 
 @pytest.fixture
@@ -54,6 +63,50 @@ def test_create_is_idempotent_and_metadata_is_scoped_under_project_prefix(storag
     assert not duplicate and replayed
     assert set(storage.client.objects) == {f"projects/{created.project_id}/project.json"}
     assert "storageKey" not in created.model_dump(by_alias=True)
+
+
+def test_location_derived_photo_project_polygon_provenance_round_trips_as_json(storage):
+    request = ProjectCreateRequest.model_validate({
+        "name": "Community auditorium", "type": "auditorium",
+        "dimensions": {"length": 42, "width": 28, "unit": "m"},
+        "expectedVisitors": 700, "workflow": "photos-only",
+        "locationIdentity": {"provider": "openstreetmap", "providerId": "way/42", "name": "Community auditorium", "address": "Ward 4", "latitude": 18.5, "longitude": 73.8},
+        "locationSource": {"provider": "user_drawn", "providerId": "user-drawn", "latitude": 18.5, "longitude": 73.8, "sourceUrl": "user-drawn-on-openstreetmap", "boundaryCoordinatesM": [[0,0],[40,0],[40,25],[0,25],[0,0]], "boundaryPolygonsM": [[[0,0],[40,0],[40,25],[0,25],[0,0]], [[45,0],[50,0],[50,5],[45,5],[45,0]]], "areaM2": 1025, "perimeterM": 150, "reliability": "user_drawn_unverified"},
+    })
+    created, duplicate = storage.create_project(request, "location-create-0001")
+    restored = storage.get_project(created.project_id)
+    assert not duplicate
+    assert restored.location_identity.provider_id == "way/42"
+    assert restored.location_source.reliability == "user_drawn_unverified"
+    assert restored.location_source.boundary_polygons_m[1][1] == (50, 0)
+    raw = storage.client.objects[f"projects/{created.project_id}/project.json"][0]
+    assert b'"boundaryPolygonsM"' in raw and b'user_drawn_unverified' in raw
+
+
+@pytest.mark.parametrize(("code", "expected"), [
+    ("ExpiredToken", "credentials expired"),
+    ("AccessDenied", "denied access"),
+    ("NoSuchBucket", "bucket or region"),
+])
+def test_storage_errors_are_actionable_and_do_not_echo_provider_details(code, expected):
+    error = ClientError({"Error": {"Code": code, "Message": "sensitive provider response"}}, "PutObject")
+    detail = storage_error_detail(error, "project metadata write")
+    assert expected in detail
+    assert "sensitive provider response" not in detail
+
+
+def test_storage_initialization_reports_unconfigured_bucket():
+    assert storage_error_detail(StorageUnavailable("S3 storage is not configured.")) == "S3 storage is not configured."
+
+
+def test_location_project_schema_rejects_unclosed_or_non_finite_geometry_before_s3_write():
+    payload = {
+        "name": "Hall", "type": "auditorium", "dimensions": {"length": 40, "width": 25, "unit": "m"},
+        "expectedVisitors": 200, "workflow": "photos-only",
+        "locationSource": {"provider": "user_drawn", "providerId": "user-drawn", "latitude": 18.5, "longitude": 73.8, "sourceUrl": "user-drawn", "boundaryCoordinatesM": [[0,0],[40,0],[40,25],[0,25]], "areaM2": 1000, "perimeterM": 130, "reliability": "user_drawn_unverified"},
+    }
+    with pytest.raises(ValidationError, match="closed rings"):
+        ProjectCreateRequest.model_validate(payload)
 
 
 def test_upload_uses_unique_private_keys_and_duplicate_request_does_not_duplicate_asset(storage):

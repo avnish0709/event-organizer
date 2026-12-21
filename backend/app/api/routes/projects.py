@@ -18,6 +18,7 @@ from app.services.s3_storage import (
     ProjectNotFound,
     S3ProjectStorage,
     StorageUnavailable,
+    storage_error_detail,
 )
 
 router = APIRouter(prefix="/projects", tags=["projects"])
@@ -28,7 +29,7 @@ def get_project_storage() -> S3ProjectStorage:
     try:
         return S3ProjectStorage()
     except Exception as error:
-        raise HTTPException(status_code=503, detail="S3 storage is not configured or credentials are unavailable.") from error
+        raise HTTPException(status_code=503, detail=storage_error_detail(error, "S3 client initialization")) from error
 
 
 def require_local_development(request: Request) -> None:
